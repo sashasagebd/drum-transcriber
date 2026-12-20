@@ -22,6 +22,7 @@ dev = [
     "matplotlib>=3.5",
     "nbconvert>=7",
     "pandas>=2",
+    "pytest>=9.2.0",
     "tabulate>=0.10.0",
 ]
 
@@ -44,3 +45,8 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["drumtab*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: runs the models end to end (deselected by default; run with -m slow)"]
+addopts = "-m 'not slow'"

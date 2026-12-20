@@ -45,12 +45,12 @@ Version 1 (phases 0 to 3) lands in roughly 7 to 10 weeks at about 6 hours a week
    - [ ] Note where it fails (cymbals, fast fills, tempo changes)
    - [ ] Time each step on the home server’s CPU
 2. **Phase 1: command-line pipeline (2 to 3 weeks).** Audio in, then MIDI and text tab out.
-   - [ ] Separate the drums with Demucs (with a flag to skip it and compare)
-   - [ ] Detect hits with ADTOF
-   - [ ] Find beats and tempo with librosa or madmom
-   - [ ] Snap hits to a 16th-note grid
-   - [ ] Write MIDI with pretty\_midi, using General MIDI drum note numbers
-   - [ ] Write the text tab: one line per drum, bar lines, `x`/`o` marks
+   - [x] Separate the drums with Demucs (with a flag to skip it and compare)
+   - [x] Detect hits with ADTOF
+   - [x] Find beats and tempo with librosa or madmom
+   - [x] Snap hits to a 16th-note grid
+   - [x] Write MIDI with pretty\_midi, using General MIDI drum note numbers
+   - [x] Write the text tab: one line per drum, bar lines, `x`/`o` marks
    - **Decisions from Phase 0** (details in `backend/notebooks/phase0-notes.md`):
      - Demucs on by default; the full mix adds false cymbals.
      - Beats and bars from madmom `DBNDownBeatTrackingProcessor`, one meter per track (beats_per_bar 3–7). It was right on all 5 songs, including 6/8.
@@ -60,6 +60,14 @@ Version 1 (phases 0 to 3) lands in roughly 7 to 10 weeks at about 6 hours a week
      - MIDI: time-signature events; velocity can follow ADTOF confidence.
      - ADTOF class order `LABELS_5 = [35, 38, 47, 42, 49]` (BD, SD, TT, HH, CY). Use `transcribe_to_midi(..., return_activations=True)` or the model directly, plus `PeakPicker`, to get onsets with confidence. `phase0.ipynb` has working code for every step.
      - Home-server timing is deferred to Phase 2 deploy (laptop: Demucs ~24 s per minute of audio, everything else ~6 s).
+   - **Detailed plan (approved 2026-12-19):**
+     - Modules in `backend/drumtab/`: `audio`, `separate`, `hits`, `beats`, `grid`, `tab`, `midi`, `pipeline` (`transcribe(path, options)`, models loaded once per process for reuse by the Phase 2 worker), `cli` + `__main__`.
+     - CLI: `transcribe song.mp3 [-o OUTDIR] [--no-separate] [--threshold BD=0.3 ...] [--bars-per-row 4] [--keep-stem] [--max-seconds N] [-v]`.
+     - Compound meter: 6 beats per bar means eighth-note beats, so 2 steps per beat; otherwise 4.
+     - Tempo-octave check (not for compound meter): halve only if madmom > 140 BPM **and** librosa reads about half (±8%). A BPM range alone would wrongly halve Freaking Out (~143, both trackers agree). Halving keeps every other beat in phase with the downbeats and merges bar pairs; which downbeat is the real "1" is a guess (keep the first).
+     - Tests: pytest unit tests on synthetic data (grid, tab strings matching the examples below, MIDI, tempo rule); one slow end-to-end test on a synthetic loop; manual diff on the 5 Phase 0 songs.
+     - Defaults picked: no low-confidence marks in the tab, no Demucs stem cache.
+   - **Result (2026-12-19):** done, awaiting review. 20 unit tests plus a slow end-to-end test (`pytest -m slow`; synthetic loop counts exact). On the 5 Phase 0 songs: Brain Stew halved to 77 BPM, Freaking Out kept at 143, Fade Into You 6/8 with 12-step bars; hit counts within ~1% of the notebook. The tab file starts with a two-line header (title; BPM and meter). MIDI notes sit at the raw onset times with one constant tempo, so a DAW's bar lines drift from the song over time.
 3. **Phase 2: web app (3 to 4 weeks).**
    - [ ] FastAPI with an upload endpoint and a job-status endpoint
    - [ ] Redis + RQ worker for the slow processing

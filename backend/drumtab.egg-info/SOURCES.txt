@@ -1,7 +1,0 @@
-pyproject.toml
-drumtab/__init__.py
-drumtab.egg-info/PKG-INFO
-drumtab.egg-info/SOURCES.txt
-drumtab.egg-info/dependency_links.txt
-drumtab.egg-info/requires.txt
-drumtab.egg-info/top_level.txt

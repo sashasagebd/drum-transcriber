@@ -8,3 +8,4 @@ outputs/
 .ipynb_checkpoints/
 backend/notebooks/audio/
 backend/vendor/
+*.egg-info/
