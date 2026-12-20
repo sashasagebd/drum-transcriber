@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: drumtab
+Version: 0.1.0
+Summary: Drum transcription pipeline: audio in, MIDI and text drum tab out
+Requires-Python: <3.11,>=3.10
+Requires-Dist: torch<2.9,>=2.2
+Requires-Dist: torchaudio<2.9,>=2.2
+Requires-Dist: demucs==4.0.1
+Requires-Dist: librosa>=0.10
+Requires-Dist: pretty_midi>=0.2.10
+Requires-Dist: numpy<2,>=1.24
+Requires-Dist: madmom
+Requires-Dist: adtof-pytorch

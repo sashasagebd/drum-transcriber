@@ -1,0 +1,8 @@
+torch<2.9,>=2.2
+torchaudio<2.9,>=2.2
+demucs==4.0.1
+librosa>=0.10
+pretty_midi>=0.2.10
+numpy<2,>=1.24
+madmom
+adtof-pytorch

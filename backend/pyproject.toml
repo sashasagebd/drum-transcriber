@@ -1,0 +1,46 @@
+[project]
+name = "drumtab"
+version = "0.1.0"
+description = "Drum transcription pipeline: audio in, MIDI and text drum tab out"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    # torchaudio 2.9 moved audio I/O to torchcodec, which Demucs 4.0.1 doesn't expect
+    "torch>=2.2,<2.9",
+    "torchaudio>=2.2,<2.9",
+    "demucs==4.0.1",
+    "librosa>=0.10",
+    "pretty_midi>=0.2.10",
+    # madmom's compiled extensions are safest against numpy 1.x
+    "numpy>=1.24,<2",
+    "madmom",
+    "adtof-pytorch",
+]
+
+[dependency-groups]
+dev = [
+    "jupyterlab>=4",
+    "matplotlib>=3.5",
+    "nbconvert>=7",
+    "pandas>=2",
+    "tabulate>=0.10.0",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+# PyPI madmom 0.16.1 breaks on Python >= 3.10; main branch works
+madmom = { git = "https://github.com/CPJKU/madmom" }
+# Weights are bundled in the repo; lockfile pins the commit
+adtof-pytorch = { git = "https://github.com/xavriley/ADTOF-pytorch" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["drumtab*"]
