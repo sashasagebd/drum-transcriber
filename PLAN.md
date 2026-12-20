@@ -51,6 +51,15 @@ Version 1 (phases 0 to 3) lands in roughly 7 to 10 weeks at about 6 hours a week
    - [ ] Snap hits to a 16th-note grid
    - [ ] Write MIDI with pretty\_midi, using General MIDI drum note numbers
    - [ ] Write the text tab: one line per drum, bar lines, `x`/`o` marks
+   - **Decisions from Phase 0** (details in `backend/notebooks/phase0-notes.md`):
+     - Demucs on by default; the full mix adds false cymbals.
+     - Beats and bars from madmom `DBNDownBeatTrackingProcessor`, one meter per track (beats_per_bar 3–7). It was right on all 5 songs, including 6/8.
+     - Add a tempo-octave check: madmom doubled Brain Stew (154 vs ~77 BPM). Compare with librosa or prefer a 60–140 BPM quarter note.
+     - Steps per beat depends on beat length: 4 for quarter-note beats, 2 when madmom's beat is an eighth (6/8).
+     - Per-class ADTOF thresholds as a CLI option; keep the defaults. HH misses quiet hits, and BD/SD sometimes add extras. Accuracy tuning waits for labelled data (Phase 4).
+     - MIDI: time-signature events; velocity can follow ADTOF confidence.
+     - ADTOF class order `LABELS_5 = [35, 38, 47, 42, 49]` (BD, SD, TT, HH, CY). Use `transcribe_to_midi(..., return_activations=True)` or the model directly, plus `PeakPicker`, to get onsets with confidence. `phase0.ipynb` has working code for every step.
+     - Home-server timing is deferred to Phase 2 deploy (laptop: Demucs ~24 s per minute of audio, everything else ~6 s).
 3. **Phase 2: web app (3 to 4 weeks).**
    - [ ] FastAPI with an upload endpoint and a job-status endpoint
    - [ ] Redis + RQ worker for the slow processing
